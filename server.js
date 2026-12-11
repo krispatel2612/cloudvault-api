@@ -1,47 +1,42 @@
 const express = require('express');
+const logger = require('./middleware/logger');
+const itemsRouter = require('./routes/items');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// In-memory "database" of vault items
-const items = [
-  { id: 1, title: 'Express routing basics', type: 'note', content: 'Routes map an HTTP method + path to a handler function.' },
-  { id: 2, title: 'Express docs', type: 'link', content: 'https://expressjs.com/' },
-  { id: 3, title: 'Week 1 goals', type: 'note', content: 'Build GET endpoints that return JSON from an in-memory array.' },
-  { id: 4, title: 'MDN: HTTP status codes', type: 'link', content: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Status' },
-  { id: 5, title: 'Remember', type: 'note', content: 'req.params values are always strings.' },
-];
+// Middleware runs on every request, in the order it is registered
+app.use(logger);         // prints method, URL and time of every request (first, so even bad requests are logged)
+app.use(express.json()); // turns a JSON request body into req.body
 
 // Health check
 app.get('/', (req, res) => {
   res.json({ message: 'CloudVault API is running' });
 });
 
-// List all items, optionally filtered by ?type=note or ?type=link
-app.get('/api/items', (req, res) => {
-  const { type } = req.query;
-  if (type) {
-    return res.json(items.filter((item) => item.type === type));
-  }
-  res.json(items);
-});
+// All /api/items routes live in routes/items.js
+app.use('/api/items', itemsRouter);
 
-// Stretch goal: count notes and links
+// Stretch goal from Week 1: count notes and links
+const items = require('./data/items');
 app.get('/api/stats', (req, res) => {
   const notes = items.filter((item) => item.type === 'note').length;
   const links = items.filter((item) => item.type === 'link').length;
   res.json({ total: items.length, notes, links });
 });
 
-// Get one item by id
-app.get('/api/items/:id', (req, res) => {
-  const id = Number(req.params.id); // params are strings, ids are numbers
-  const item = items.find((i) => i.id === id);
+// Any route not matched above
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
 
-  if (!item) {
-    return res.status(404).json({ error: 'Item not found' });
+// Error handler: catches broken JSON bodies and unexpected errors
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Request body is not valid JSON' });
   }
-  res.json(item);
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong' });
 });
 
 app.listen(PORT, () => {
