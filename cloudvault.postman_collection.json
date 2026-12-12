@@ -3,9 +3,19 @@
     "name": "CloudVault API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
   "item": [
     {
-      "name": "Basics",
+      "name": "1. Auth",
       "item": [
         {
           "name": "Health check",
@@ -18,69 +28,321 @@
                 "{{baseUrl}}"
               ],
               "path": []
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Stats",
+          "name": "Register Alice (201)",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/stats",
+              "raw": "{{baseUrl}}/api/auth/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "stats"
+                "auth",
+                "register"
               ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
         {
-          "name": "Get item 1",
+          "name": "Register Bob (201)",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/1",
+              "raw": "{{baseUrl}}/api/auth/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "items",
-                "1"
+                "auth",
+                "register"
               ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bob@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
         {
-          "name": "Get unknown item (404)",
+          "name": "Register again (409)",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/999",
+              "raw": "{{baseUrl}}/api/auth/register",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "items",
-                "999"
+                "auth",
+                "register"
               ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register bad email (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nope\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register short password (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"c@example.com\",\n  \"password\": \"short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Log in as Alice (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in as Bob (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bob@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenBob', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong password (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"wrongwrong\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }
       ]
     },
     {
-      "name": "List, search, pagination",
+      "name": "2. Not logged in (401)",
       "item": [
         {
-          "name": "List items (page 1)",
+          "name": "List items without token (401)",
           "request": {
             "method": "GET",
             "header": [],
@@ -93,273 +355,88 @@
                 "api",
                 "items"
               ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Search \"react\"",
+          "name": "Create item without token (401)",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{baseUrl}}/api/items?search=react",
+              "raw": "{{baseUrl}}/api/items",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "items"
-              ],
-              "query": [
-                {
-                  "key": "search",
-                  "value": "react"
-                }
               ]
-            }
-          }
-        },
-        {
-          "name": "Page 2, limit 5",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/items?page=2&limit=5",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "2"
-                },
-                {
-                  "key": "limit",
-                  "value": "5"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"x\",\n  \"type\": \"note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
                 }
-              ]
+              }
             }
           }
         },
         {
-          "name": "Only links",
+          "name": "Stats without token (401)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items?type=link",
+              "raw": "{{baseUrl}}/api/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Garbage token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "items"
-              ],
-              "query": [
-                {
-                  "key": "type",
-                  "value": "link"
-                }
               ]
-            }
-          }
-        },
-        {
-          "name": "Tagged database",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/items?tag=database",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
                 {
-                  "key": "tag",
-                  "value": "database"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Newest first",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/items?sort=newest",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "sort",
-                  "value": "newest"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Oldest first",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/items?sort=oldest",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "sort",
-                  "value": "oldest"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Combined filters",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/items?type=link&search=docs&sort=newest&limit=5",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "type",
-                  "value": "link"
-                },
-                {
-                  "key": "search",
-                  "value": "docs"
-                },
-                {
-                  "key": "sort",
-                  "value": "newest"
-                },
-                {
-                  "key": "limit",
-                  "value": "5"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Limit capped at 50",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/items?limit=500",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "limit",
-                  "value": "500"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Invalid page (400)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/items?page=0",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "0"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Invalid sort (400)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/items?sort=random",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "sort",
-                  "value": "random"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "SQL injection attempt (returns nothing)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/items?search=' OR 1=1 --",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items"
-              ],
-              "query": [
-                {
-                  "key": "search",
-                  "value": "' OR 1"
+                  "key": "token",
+                  "value": "not-a-real-token",
+                  "type": "string"
                 }
               ]
             }
@@ -368,7 +445,7 @@
       ]
     },
     {
-      "name": "Create, update, delete",
+      "name": "3. Alice: items",
       "item": [
         {
           "name": "Create note (201)",
@@ -392,7 +469,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Persistence test\",\n  \"type\": \"note\",\n  \"content\": \"Restart the server and I should still be here\",\n  \"tags\": [\n    \"study\"\n  ]\n}",
+              "raw": "{\n  \"title\": \"Alice secret note\",\n  \"type\": \"note\",\n  \"content\": \"only Alice should see this\",\n  \"tags\": [\n    \"private\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -423,7 +500,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Node.js docs\",\n  \"type\": \"link\",\n  \"content\": \"https://nodejs.org/docs\",\n  \"tags\": [\n    \"docs\"\n  ]\n}",
+              "raw": "{\n  \"title\": \"Express docs\",\n  \"type\": \"link\",\n  \"content\": \"https://expressjs.com/\",\n  \"tags\": [\n    \"docs\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -454,7 +531,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"type\": \"note\",\n  \"content\": \"No title here\"\n}",
+              "raw": "{\n  \"type\": \"note\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -464,15 +541,172 @@
           }
         },
         {
-          "name": "Create with bad type (400)",
+          "name": "List my items",
           "request": {
-            "method": "POST",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search \"secret\"",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?search=secret",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "secret"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Page 1, limit 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?page=1&limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Newest first",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?sort=newest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "newest"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get item 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update item 1",
+          "request": {
+            "method": "PUT",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Alice secret note (edited)\",\n  \"type\": \"note\",\n  \"content\": \"updated\",\n  \"tags\": [\n    \"private\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stats"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Bob: cannot touch Alice's items",
+      "item": [
+        {
+          "name": "Bob lists his items (empty)",
+          "request": {
+            "method": "GET",
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/items",
               "host": [
@@ -483,50 +717,48 @@
                 "items"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Video\",\n  \"type\": \"video\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
                 }
-              }
+              ]
             }
           }
         },
         {
-          "name": "Create link without http (400)",
+          "name": "Bob reads Alice's item 1 (404)",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items",
+              "raw": "{{baseUrl}}/api/items/1",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "items"
+                "items",
+                "1"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Google\",\n  \"type\": \"link\",\n  \"content\": \"google.com\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
                 }
-              }
+              ]
             }
           }
         },
         {
-          "name": "Update item 2",
+          "name": "Bob updates Alice's item 1 (404)",
           "request": {
             "method": "PUT",
             "header": [
@@ -536,19 +768,29 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/items/2",
+              "raw": "{{baseUrl}}/api/items/1",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "items",
-                "2"
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
+                }
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Express docs (v5)\",\n  \"type\": \"link\",\n  \"content\": \"https://expressjs.com/en/5x/api.html\",\n  \"tags\": [\n    \"docs\"\n  ]\n}",
+              "raw": "{\n  \"title\": \"hacked\",\n  \"type\": \"note\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -558,51 +800,126 @@
           }
         },
         {
-          "name": "Update unknown item (404)",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/items/999",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "items",
-                "999"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Ghost\",\n  \"type\": \"note\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Delete item 3",
+          "name": "Bob deletes Alice's item 1 (404)",
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/items/3",
+              "raw": "{{baseUrl}}/api/items/1",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "items",
-                "3"
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bob searches \"secret\" (empty)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?search=secret",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "secret"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bob creates his own note (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenBob}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bob's note\",\n  \"type\": \"note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Cleanup",
+      "item": [
+        {
+          "name": "Delete item 1 as Alice",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "1"
               ]
             }
           }
@@ -632,6 +949,14 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenBob",
+      "value": ""
     }
   ]
 }
