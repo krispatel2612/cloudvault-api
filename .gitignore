@@ -1,2 +1,8 @@
 node_modules/
 .env
+
+# SQLite database files (each developer gets their own local data)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

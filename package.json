@@ -1,7 +1,7 @@
 {
   "name": "cloudvault-api",
   "version": "1.0.0",
-  "description": "CloudVault API - week 1",
+  "description": "CloudVault API - Node.js + Express + SQLite",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -15,5 +15,8 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }
